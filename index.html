@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Code Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Arial", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 100%;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 28px;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 600;
+      }
+
+      input[type="text"],
+      input[type="url"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus,
+      input[type="url"]:focus {
+        outline: none;
+        border-color: #ffce1b;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        border: 2px dashed #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 15px;
+        background: #ffce1b;
+        color: #333;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 10px;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 206, 27, 0.4);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      #preview {
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      #qrResult {
+        display: inline-block;
+        padding: 30px;
+        background: #fde992;
+        border-radius: 15px;
+        margin-top: 20px;
+      }
+
+      .qr-inner {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        position: relative;
+      }
+
+      #qrcode {
+        margin: 0 auto;
+        position: relative;
+      }
+
+      #qrcode canvas {
+        border-radius: 8px;
+      }
+
+      .product-name {
+        margin-top: 15px;
+        font-size: 32px;
+        font-weight: 700;
+        color: rgb(0, 0, 0);
+        text-align: center;
+      }
+
+      .logo-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 8px;
+        border-radius: 8px;
+        z-index: 10;
+      }
+
+      .logo-overlay img {
+        display: block;
+        max-width: 80px;
+        max-height: 80px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .note {
+        font-size: 12px;
+        color: #888;
+        margin-top: 5px;
+      }
+
+      .customization-section {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .customization-section h3 {
+        margin-bottom: 15px;
+        color: #333;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .color-input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      input[type="color"] {
+        width: 60px;
+        height: 40px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .color-value {
+        font-size: 12px;
+        color: #666;
+        font-family: monospace;
+        min-width: 80px;
+      }
+
+      select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+        background-color: white;
+        cursor: pointer;
+      }
+
+      select:focus {
+        outline: none;
+        border-color: #ffce1b;
+      }
+
+      .font-option {
+        padding: 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .reset-btn {
+        width: 100%;
+        padding: 10px;
+        background: #e0e0e0;
+        color: #333;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-top: 10px;
+      }
+
+      .reset-btn:hover {
+        background: #d0d0d0;
+      }
+
+      .toggle-customization {
+        background: #f0f0f0;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        user-select: none;
+        font-weight: 600;
+        color: #555;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .toggle-customization:hover {
+        background: #e0e0e0;
+      }
+
+      .customization-content {
+        display: none;
+      }
+
+      .customization-content.active {
+        display: block;
+      }
+
+      .toggle-icon {
+        transition: transform 0.3s;
+      }
+
+      .toggle-icon.active {
+        transform: rotate(180deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>QR Generator For Artgram</h1>
+
+      <div class="input-group">
+        <label for="qrLink">QR Code Link:</label>
+        <input
+          type="url"
+          id="qrLink"
+          placeholder="https://example.com"
+          required
+        />
+      </div>
+
+      <div class="input-group">
+        <label for="logoUpload">Upload Logo (Center):</label>
+        <input type="file" id="logoUpload" accept="image/*" required />
+        <p class="note">
+          Upload your logo to be placed in the center of QR code
+        </p>
+      </div>
+
+      <div class="input-group">
+        <label for="productName">Product Name:</label>
+        <input
+          type="text"
+          id="productName"
+          placeholder="e.g., Unicorn Art"
+          required
+        />
+      </div>
+
+      <!-- Customization Options -->
+      <div class="toggle-customization" onclick="toggleCustomization()">
+        <span>⚙️ Customization Options (Optional)</span>
+        <span class="toggle-icon">▼</span>
+      </div>
+
+      <div class="customization-content" id="customizationContent">
+        <div class="customization-section">
+          <h3>Text Color</h3>
+          <div class="color-input-wrapper">
+            <input type="color" id="textColorPicker" value="#000000" />
+            <span class="color-value" id="textColorValue">#000000</span>
+          </div>
+          <p class="note">Color for product name text</p>
+        </div>
+
+        <div class="customization-section">
+          <h3>QR Code Color</h3>
+          <div class="color-input-wrapper">
+            <input type="color" id="qrColorPicker" value="#000000" />
+            <span class="color-value" id="qrColorValue">#000000</span>
+          </div>
+          <p class="note">Dark color of the QR code</p>
+        </div>
+
+        <div class="customization-section">
+          <h3>Background Color</h3>
+          <div class="color-input-wrapper">
+            <input type="color" id="bgColorPicker" value="#fde992" />
+            <span class="color-value" id="bgColorValue">#FDE992</span>
+          </div>
+          <p class="note">Background color of the QR result container</p>
+        </div>
+
+        <div class="customization-section">
+          <h3>Font Style</h3>
+          <select id="fontStyleSelect">
+            <option
+              value="Arial, sans-serif"
+              style="font-family: Arial, sans-serif"
+            >
+              Arial
+            </option>
+            <option
+              value="'Times New Roman', serif"
+              style="font-family: 'Times New Roman', serif"
+            >
+              Times New Roman
+            </option>
+            <option
+              value="'Courier New', monospace"
+              style="font-family: 'Courier New', monospace"
+            >
+              Courier New
+            </option>
+            <option value="Georgia, serif" style="font-family: Georgia, serif">
+              Georgia
+            </option>
+            <option
+              value="Verdana, sans-serif"
+              style="font-family: Verdana, sans-serif"
+            >
+              Verdana
+            </option>
+            <option
+              value="'Comic Sans MS', cursive"
+              style="font-family: 'Comic Sans MS', cursive"
+            >
+              Comic Sans MS
+            </option>
+            <option
+              value="Impact, fantasy"
+              style="font-family: Impact, fantasy"
+            >
+              Impact
+            </option>
+            <option
+              value="'Trebuchet MS', sans-serif"
+              style="font-family: 'Trebuchet MS', sans-serif"
+            >
+              Trebuchet MS
+            </option>
+            <option
+              value="Palatino, serif"
+              style="font-family: Palatino, serif"
+            >
+              Palatino
+            </option>
+            <option
+              value="'Lucida Console', monospace"
+              style="font-family: 'Lucida Console', monospace"
+            >
+              Lucida Console
+            </option>
+          </select>
+          <p class="note">Font family for product name</p>
+        </div>
+
+        <button class="reset-btn" onclick="resetCustomization()">
+          Reset to Defaults
+        </button>
+      </div>
+
+      <button class="btn" onclick="generateQR()">Generate QR Code</button>
+      <button class="btn hidden" id="downloadBtn" onclick="downloadQR()">
+        Download PNG
+      </button>
+
+      <div id="preview"></div>
+    </div>
+
+    <script>
+      let logoDataUrl = null;
+
+      // Default values from CSS
+      const defaults = {
+        textColor: "#000000",
+        qrColor: "#000000",
+        fontStyle: "Arial, sans-serif",
+        bgColor: "#fde992",
+      };
+
+      document
+        .getElementById("logoUpload")
+        .addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (event) {
+              logoDataUrl = event.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+      // Color picker event listeners
+      document
+        .getElementById("textColorPicker")
+        .addEventListener("input", function (e) {
+          document.getElementById("textColorValue").textContent =
+            e.target.value.toUpperCase();
+        });
+
+      document
+        .getElementById("qrColorPicker")
+        .addEventListener("input", function (e) {
+          document.getElementById("qrColorValue").textContent =
+            e.target.value.toUpperCase();
+        });
+
+      document
+        .getElementById("bgColorPicker")
+        .addEventListener("input", function (e) {
+          document.getElementById("bgColorValue").textContent =
+            e.target.value.toUpperCase();
+        });
+
+      function toggleCustomization() {
+        const content = document.getElementById("customizationContent");
+        const icon = event.target
+          .closest(".toggle-customization")
+          .querySelector(".toggle-icon");
+        content.classList.toggle("active");
+        icon.classList.toggle("active");
+      }
+
+      function resetCustomization() {
+        document.getElementById("textColorPicker").value = defaults.textColor;
+        document.getElementById("qrColorPicker").value = defaults.qrColor;
+        document.getElementById("bgColorPicker").value = defaults.bgColor;
+        document.getElementById("fontStyleSelect").value = defaults.fontStyle;
+
+        document.getElementById("textColorValue").textContent =
+          defaults.textColor.toUpperCase();
+        document.getElementById("qrColorValue").textContent =
+          defaults.qrColor.toUpperCase();
+        document.getElementById("bgColorValue").textContent =
+          defaults.bgColor.toUpperCase();
+      }
+
+      function generateQR() {
+        const link = document.getElementById("qrLink").value;
+        const productName = document.getElementById("productName").value;
+
+        // Get customization values or use defaults
+        const textColor = document.getElementById("textColorPicker").value;
+        const qrColor = document.getElementById("qrColorPicker").value;
+        const bgColor = document.getElementById("bgColorPicker").value;
+        const fontStyle = document.getElementById("fontStyleSelect").value;
+
+        if (!link || !productName || !logoDataUrl) {
+          alert("Please fill all fields and upload a logo");
+          return;
+        }
+
+        const preview = document.getElementById("preview");
+        preview.innerHTML = `
+                <div id="qrResult" style="background: ${bgColor};">
+                    <div class="qr-inner">
+                        <div id="qrcode"></div>
+                    </div>
+                    <div class="product-name" style="color: ${textColor}; font-family: ${fontStyle};">${productName}</div>
+                </div>
+            `;
+
+        const qrcode = new QRCode(document.getElementById("qrcode"), {
+          text: link,
+          width: 350,
+          height: 350,
+          colorDark: qrColor,
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+
+        setTimeout(() => {
+          const qrcodeDiv = document.getElementById("qrcode");
+          const logoOverlay = document.createElement("div");
+          logoOverlay.className = "logo-overlay";
+          logoOverlay.innerHTML = `<img src="${logoDataUrl}" alt="Logo">`;
+          qrcodeDiv.appendChild(logoOverlay);
+
+          document.getElementById("downloadBtn").classList.remove("hidden");
+        }, 100);
+      }
+
+      function downloadQR() {
+        const qrResult = document.getElementById("qrResult");
+
+        html2canvas(qrResult, {
+          scale: 2,
+          backgroundColor: "#ffce1b",
+          logging: false,
+        }).then((canvas) => {
+          const link = document.createElement("a");
+          const productName = document
+            .getElementById("productName")
+            .value.replace(/\s+/g, "_");
+          link.download = `QR_${productName}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        });
+      }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  </body>
+</html>
